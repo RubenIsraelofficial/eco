@@ -1,10 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TopAppBar from '../components/TopAppBar';
 import BottomNavBar from '../components/BottomNavBar';
 
 const HomeMap: React.FC = () => {
   const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const allDestinations = [
+    { title: 'Home', subtitle: '124 Ademola Adetokunbo Cres, Wuse II', icon: 'home', iconBg: 'bg-secondary-container', iconColor: 'text-on-secondary-container' },
+    { title: 'Work', subtitle: 'NNPC Towers, CBD', icon: 'work', iconBg: 'bg-tertiary-container', iconColor: 'text-on-tertiary-container' },
+    { title: 'Airport', subtitle: 'Nnamdi Azikiwe International Airport', icon: 'flight', iconBg: 'bg-surface-container-high', iconColor: 'text-on-surface' },
+    { title: 'Shopping Mall', subtitle: 'Jabi Lake Mall', icon: 'shopping_bag', iconBg: 'bg-surface-container-high', iconColor: 'text-on-surface' }
+  ];
+
+  const filteredDestinations = allDestinations.filter(dest =>
+    dest.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    dest.subtitle.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="h-screen w-full bg-surface overflow-hidden relative font-body-md text-on-surface">
@@ -22,7 +35,7 @@ const HomeMap: React.FC = () => {
       </div>
 
       {/* Floating EV Mode Toggle */}
-      <div className="absolute top-20 right-container-margin z-40">
+      <div className="absolute top-20 right-spacing-container-margin z-40">
         <button className="flex items-center gap-spacing-xs bg-surface/90 backdrop-blur-md px-spacing-sm py-spacing-xs rounded-full shadow-sm border border-outline-variant/30 text-primary transition-all hover:shadow-md cursor-pointer">
           <span className="material-symbols-outlined text-[20px]" style={{fontVariationSettings: "'FILL' 1"}}>electric_bolt</span>
           <span className="font-label-caps text-label-caps text-primary">EV Mode</span>
@@ -55,49 +68,50 @@ const HomeMap: React.FC = () => {
       </div>
 
       {/* Bottom Action Card (Where to?) */}
-      <div className="absolute bottom-[110px] inset-x-0 mx-container-margin z-40 max-w-md md:mx-auto">
-        <div className="bg-surface-container/80 backdrop-blur-xl rounded-xl p-spacing-md shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-white/50 relative overflow-hidden">
+      <div className="absolute bottom-[110px] inset-x-0 mx-spacing-container-margin z-40 max-w-md md:mx-auto">
+        <div className="bg-surface-container/80 backdrop-blur-xl rounded-xl p-spacing-md shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-white/50 relative overflow-hidden flex flex-col h-[300px]">
           {/* Subtle gradient flair */}
           <div className="absolute top-0 right-0 w-32 h-32 bg-primary-container/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
 
           <h2 className="font-h3 text-h3 text-on-surface mb-spacing-sm relative z-10">Where to?</h2>
 
           {/* Input Area */}
-          <div
-            className="bg-surface-container-lowest rounded-lg p-spacing-sm flex items-center gap-spacing-sm shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] mb-spacing-md relative z-10 cursor-pointer group border border-transparent hover:border-outline-variant/30 transition-colors"
-            onClick={() => navigate('/select-ride')}
-          >
+          <div className="bg-surface-container-lowest rounded-lg p-spacing-sm flex items-center gap-spacing-sm shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] mb-spacing-md relative z-10 group border border-transparent focus-within:border-outline-variant/50 transition-colors">
             <span className="material-symbols-outlined text-outline">search</span>
-            <span className="font-body-md text-body-md text-on-surface-variant flex-grow">Search destination</span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchQuery.trim()) {
+                  navigate('/select-ride');
+                }
+              }}
+              placeholder="Search destination"
+              className="font-body-md text-body-md text-on-surface flex-grow bg-transparent outline-none w-full"
+            />
           </div>
 
-          {/* Recent Destinations */}
-          <div className="flex flex-col gap-spacing-xs relative z-10">
-            <button
-              className="flex items-center gap-spacing-sm p-spacing-sm rounded-lg hover:bg-surface-container-high transition-colors w-full text-left cursor-pointer"
-              onClick={() => navigate('/select-ride')}
-            >
-              <div className="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container flex-shrink-0">
-                <span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>home</span>
-              </div>
-              <div>
-                <div className="font-body-md text-body-md font-medium text-on-surface">Home</div>
-                <div className="font-body-md text-[13px] text-on-surface-variant leading-tight mt-spacing-xs">124 Ademola Adetokunbo Cres, Wuse II</div>
-              </div>
-            </button>
-
-            <button
-              className="flex items-center gap-spacing-sm p-spacing-sm rounded-lg hover:bg-surface-container-high transition-colors w-full text-left cursor-pointer"
-              onClick={() => navigate('/select-ride')}
-            >
-              <div className="w-10 h-10 rounded-full bg-tertiary-container flex items-center justify-center text-on-tertiary-container flex-shrink-0">
-                <span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>work</span>
-              </div>
-              <div>
-                <div className="font-body-md text-body-md font-medium text-on-surface">Work</div>
-                <div className="font-body-md text-[13px] text-on-surface-variant leading-tight mt-spacing-xs">NNPC Towers, CBD</div>
-              </div>
-            </button>
+          {/* Recent Destinations (Scrollable) */}
+          <div className="flex flex-col gap-spacing-xs relative z-10 overflow-y-auto flex-grow pb-2">
+            {filteredDestinations.map((dest) => (
+              <button
+                key={dest.title}
+                className="flex items-center gap-spacing-sm p-spacing-sm rounded-lg hover:bg-surface-container-high transition-colors w-full text-left cursor-pointer"
+                onClick={() => navigate('/select-ride')}
+              >
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${dest.iconBg} ${dest.iconColor}`}>
+                  <span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>{dest.icon}</span>
+                </div>
+                <div>
+                  <div className="font-body-md text-body-md font-medium text-on-surface">{dest.title}</div>
+                  <div className="font-body-md text-[13px] text-on-surface-variant leading-tight mt-spacing-xs">{dest.subtitle}</div>
+                </div>
+              </button>
+            ))}
+            {filteredDestinations.length === 0 && (
+              <div className="text-center text-on-surface-variant py-4 font-body-md">No destinations found</div>
+            )}
           </div>
         </div>
       </div>

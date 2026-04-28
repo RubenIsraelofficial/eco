@@ -9,6 +9,7 @@ import TripInProgress from './pages/TripInProgress';
 import Payment from './pages/Payment';
 import RideHistory from './pages/RideHistory';
 import ProfileSettings from './pages/ProfileSettings';
+import Impact from './pages/Impact';
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
         <Route path="/payment" element={<Payment />} />
         <Route path="/ride-history" element={<RideHistory />} />
         <Route path="/profile-settings" element={<ProfileSettings />} />
+        <Route path="/impact" element={<Impact />} />
       </Routes>
     </Router>
   );
